@@ -212,9 +212,13 @@ def pandas_describe_timeseries_1d(
     """
     config, series, stats = describe_numeric_1d(config, series, summary)
 
+    # Seasonality and stationarity are independent properties: a series can be
+    # stationary around a stable mean while still having a seasonal component.
+    # The ADF test (unit root) is what determines stationarity here, so the
+    # seasonal flag must not be AND-ed into it. See issue #1636.
     stats["seasonal"] = seasonality_test(series)["seasonality_presence"]
     is_stationary, p_value = stationarity_test(config, series)
-    stats["stationary"] = is_stationary and not stats["seasonal"]
+    stats["stationary"] = is_stationary
     stats["addfuller"] = p_value
     stats["series"] = series
     stats["gap_stats"] = compute_gap_stats(series)
