@@ -20,11 +20,14 @@ jobs:
   # Pushes to develop/master test every supported version.
   test:
     name: Tests | Python ${{ matrix.python-version }}
-    runs-on: ubuntu-22.04
     strategy:
       fail-fast: false
       matrix:
+        os: [ubuntu-22.04]
         python-version: ${{ fromJSON(github.event_name == 'pull_request' && '["3.10", "3.14"]' || '["3.10", "3.11", "3.12", "3.13", "3.14"]') }}
+        pandas: ["pandas>1.1"]
+        numpy: ["numpy>=1.21"]
+    runs-on: ${{ matrix.os }}
 
     steps:
     - uses: actions/checkout@v4
