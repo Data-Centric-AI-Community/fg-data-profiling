@@ -70,6 +70,30 @@ def test_timeseries_seasonality(html_profile: str):
     ), "Seasonality warning incorrectly identified"
 
 
+def test_timeseries_stationary_seasonal_series(sample_ts_df):
+    # A stationary seasonal series (sin wave around a stable mean) must not be
+    # reported as non-stationary: stationarity (ADF unit root test) and
+    # seasonality are independent properties. Regression test for #1636.
+    rng = np.random.default_rng(42)
+    size = 500
+    df = pd.DataFrame(
+        {"value": np.sin(np.arange(size) * np.pi / 180) + rng.normal(0, 0.1, size)}
+    )
+    profile = ProfileReport(df, tsmode=True, progress_bar=False)
+    summary = profile.get_description()["variables"]["value"]
+
+    from statsmodels.tsa.stattools import adfuller
+
+    p_value = adfuller(df["value"], autolag="AIC")[1]
+    assert p_value < profile.config.vars.timeseries.significance, (
+        "test series should be stationary by ADF"
+    )
+    assert summary["stationary"] is True, (
+        "stationary seasonal series incorrectly reported as non-stationary"
+    )
+    assert summary["seasonal"] is True, "seasonal component should still be flagged"
+
+
 def test_timeseries_with_sortby(sample_ts_df):
     # Test time series with explicit sort column
     profile = ProfileReport(sample_ts_df, tsmode=True, sortby="date")
