@@ -49,15 +49,10 @@ def describe_date_1d_spark(
 
     summary.update({"histogram": (array(hist), array(bin_edges))})
 
-    # A Spark date/timestamp column is type-enforced, so there are no
-    # unparseable "invalid" dates (unlike the pandas string-coercion path). Set
-    # the same keys the pandas backend produces and the shared date renderer
-    # reads, so rendering the report doesn't raise ``KeyError: 'n_invalid_dates'``.
-    summary.update(
-        {
-            "invalid_dates": 0,
-            "n_invalid_dates": 0,
-            "p_invalid_dates": 0.0,
-        }
-    )
+    # Invalid dates are non-null values that do not parse as dates. The column
+    # is a Spark date/timestamp, either from the schema or cast by the type
+    # inference (which only infers DateTime when every value parses and turns
+    # missing markers into nulls), so there are none. The renderer reads these
+    # keys, as the pandas summary sets them.
+    summary.update({"invalid_dates": 0, "n_invalid_dates": 0, "p_invalid_dates": 0.0})
     return config, df, summary
