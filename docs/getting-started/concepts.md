@@ -114,7 +114,7 @@ Check the section about interactions configuration and correlation matrix metric
 
 ## Missing data
 
-This section offers valuable insights into the presence and distribution of missing data within a dataset. It can be particularly helpful for data preprocessing and quality assesment as
+This section offers valuable insights into the presence and distribution of missing data within a dataset. It can be particularly helpful for data preprocessing and quality assessment as
 provides a comprehensive summary of missing values across variables, indicating the percentage of missing data for each variable. Additionally, it displays a visual representation of missing data patterns through bar plots and heatmaps, 
 allowing users to quickly identify which variables have the most significant amount of missing information.
 
