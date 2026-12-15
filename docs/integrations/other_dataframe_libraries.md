@@ -76,7 +76,7 @@ df = df.to_pandas_df()
     This is not part of the API as pandas.DataFrame, naturally, does not posses such a method.
     You can use the private method DataFrame._to_pandas() to do this conversion.
     If you would like to do this through the official API you can always save the Modin DataFrame to
-    storage (csv, hdf, sql, ect) and then read it back using Pandas. This will probably be the safer
+    storage (csv, hdf, sql, etc) and then read it back using Pandas. This will probably be the safer
     way when working big DataFrames, to avoid out of memory issues."
     Source: https://github.com/modin-project/modin/issues/896
 

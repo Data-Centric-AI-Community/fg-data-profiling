@@ -41,7 +41,7 @@ pip install streamlit-pandas-profiling
 
 ## Dash
 
-[Dash](hhttps://github.com/plotly/dash) is a Python framework for
+[Dash](https://github.com/plotly/dash) is a Python framework for
 building machine learning & data science web apps, built on top of
 Plotly.js, React and Flask. It is commonly used for interactive data
 exploration, precisely where `data-profiling` also focuses. Inline

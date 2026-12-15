@@ -45,7 +45,7 @@ Data-profiling can be used to deliver a variety of different applications. The d
 
 ### Tutorials
 
-Looking for how to use certain features or how to integrate `data-profiling` in your currect stack and workflows,
+Looking for how to use certain features or how to integrate `data-profiling` in your current stack and workflows,
 check our step-by-step tutorials. 
 
 - **How to master exploratory data analysis with data-profiling?** Check this [step-by-step tutorial](https://medium.com/ydata-ai/auditing-data-quality-with-pandas-profiling-b1bf1919f856).

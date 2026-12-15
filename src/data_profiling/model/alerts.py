@@ -320,7 +320,7 @@ class HighCorrelationAlert(Alert):
                 description += f" and {len(self.values['fields']) - 1} other fields"
         else:
             return (
-                f"[{self.column_name}] has a high correlation with one or more colums"
+                f"[{self.column_name}] has a high correlation with one or more columns"
             )
         return description
 
