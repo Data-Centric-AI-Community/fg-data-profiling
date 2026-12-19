@@ -6,6 +6,7 @@ import warnings
 import numpy as np
 import pandas as pd
 import pytest
+from matplotlib import pyplot as plt
 
 from data_profiling import ProfileReport
 from data_profiling.config import Settings, Theme
@@ -157,6 +158,21 @@ def test_native_word_cloud_is_svg_text():
         for i in range(len(words))
     )
     assert float(sizes["data"]) > float(sizes["profile"])
+
+
+@pytest.mark.parametrize("image_format", ["svg", "png"])
+def test_report_keeps_word_counts_when_the_top_word_does_not_fit(image_format):
+    word = "a" * 256
+    df = pd.DataFrame({"text": [f"{word} note{i}" for i in range(25)]})
+    report = ProfileReport(df, progress_bar=False, plot={"image_format": image_format})
+    existing_figures = set(plt.get_fignums())
+
+    html = report.to_html()
+
+    assert set(plt.get_fignums()) <= existing_figures
+    assert word in html.split("minifreqtable", 1)[1].split("</table>", 1)[0]
+    assert word in html.split(">Words</h3>", 1)[1].split("</table>", 1)[0]
+    assert report.get_description().variables["text"]["word_counts"][word] == len(df)
 
 
 def test_word_cloud_compare_has_one_panel_per_report():
