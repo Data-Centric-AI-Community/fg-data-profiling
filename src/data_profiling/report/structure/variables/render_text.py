@@ -85,12 +85,15 @@ def render_text(config: Settings, summary: Dict[str, Any]) -> Dict[str, Any]:
     top_items.append(table)
 
     if words and "word_counts" in summary:
-        mini_wordcloud = Image(
-            plot_word_cloud(config, summary["word_counts"]),
-            image_format=config.plot.image_format,
-            alt="Mini wordcloud",
-        )
-        top_items.append(mini_wordcloud)
+        word_cloud = plot_word_cloud(config, summary["word_counts"])
+        if word_cloud is not None:
+            top_items.append(
+                Image(
+                    word_cloud,
+                    image_format=config.plot.image_format,
+                    alt="Mini wordcloud",
+                )
+            )
         top_words = _top_words(summary["word_counts"], 5)
         top_items.append(
             FrequencyTableSmall(
@@ -177,15 +180,19 @@ def render_text(config: Settings, summary: Dict[str, Any]) -> Dict[str, Any]:
             redact=config.vars.text.redact,
         )
 
-        image = Image(
-            plot_word_cloud(config, summary["word_counts"]),
-            image_format=config.plot.image_format,
-            alt="Wordcloud",
-        )
+        word_items: List[Any] = [fqwo]
+        if word_cloud is not None:
+            word_items.append(
+                Image(
+                    word_cloud,
+                    image_format=config.plot.image_format,
+                    alt="Wordcloud",
+                )
+            )
 
         bottom_items.append(
             Container(
-                [fqwo, image],
+                word_items,
                 name="Words",
                 anchor_id=f"{varid}word",
                 sequence_type="grid",

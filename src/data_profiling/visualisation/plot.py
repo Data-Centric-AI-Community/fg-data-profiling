@@ -36,18 +36,20 @@ def _plot_word_cloud(
 ) -> plt.Figure:
     if not isinstance(series, list):
         series = [series]
-    plot = plt.figure(figsize=figsize)
-    for i, series_data in enumerate(series):
-        word_dict = series_data.to_dict()
-        wordcloud = WordCloud(
+    clouds = [
+        WordCloud(
             font_path=config.plot.font_path,
             background_color="white",
             random_state=123,
             width=300,
             height=200,
             scale=2,
-        ).generate_from_frequencies(word_dict)
+        ).generate_from_frequencies(series_data.to_dict())
+        for series_data in series
+    ]
 
+    plot = plt.figure(figsize=figsize)
+    for i, wordcloud in enumerate(clouds):
         ax = plot.add_subplot(1, len(series), i + 1)
         ax.imshow(wordcloud)
         ax.axis("off")
@@ -1161,17 +1163,23 @@ def missing_heatmap(
 # =============================================================================
 # Public plot functions.
 #
-# Signatures and return type (str) are unchanged. With the native renderer the
-# returned string is inline <svg> markup; with the matplotlib renderer it is the
-# legacy encoded image (or asset path). See ``visualisation.charts``.
+# The native renderer returns inline <svg> markup. The matplotlib renderer
+# returns an encoded image or asset path. See ``visualisation.charts``.
 # =============================================================================
 
 
-def plot_word_cloud(config: Settings, word_counts: pd.Series) -> str:
-    """Word cloud (native: SVG text laid out by ``wordcloud``; legacy: image)."""
-    if charts.use_native(config):
-        return charts.render(builders.word_cloud(config, word_counts))
-    return _plot_word_cloud_mpl(config, word_counts)
+def plot_word_cloud(config: Settings, word_counts: pd.Series) -> Optional[str]:
+    """Render a word cloud, or return None if the leading word cannot fit."""
+    try:
+        if charts.use_native(config):
+            cloud = charts.render(builders.word_cloud(config, word_counts))
+        else:
+            cloud = _plot_word_cloud_mpl(config, word_counts)
+    except ValueError as exc:
+        if not str(exc).startswith("Couldn't find space to draw"):
+            raise
+        return None
+    return cloud
 
 
 def histogram(
