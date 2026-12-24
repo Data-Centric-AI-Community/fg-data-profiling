@@ -598,3 +598,15 @@ def test_decribe_series_type_schema(config, summarizer):
     assert result.variables["date"]["n_missing"] == 0
     assert result.variables["date"]["n_invalid_dates"] == 2
     assert result.variables["date"]["p_invalid_dates"] == 0.5
+
+
+@pytest.mark.parametrize("unit", ["s", "ms", "us", "ns"])
+def test_describe_date_histogram_resolution(unit, config, summarizer, typeset):
+    dates = pd.date_range("1965-01-01", periods=100, freq="D")
+    series = pd.Series(dates).astype(f"datetime64[{unit}]")
+    result = describe_1d(config, series, summarizer, typeset)
+
+    counts, bin_edges = result["histogram"]
+    assert counts.sum() == 100
+    assert bin_edges[0] == dates[0].timestamp()
+    assert bin_edges[-1] == dates[-1].timestamp()
